@@ -1,6 +1,7 @@
 """
 All configurations for pygitpub
 """
+
 from pytconf import Config, ParamCreator
 
 # The values github accepts in the "affiliation" parameter of its
@@ -16,6 +17,7 @@ class ConfigGithub(Config):
     """
     Parameters for your github account
     """
+
     apikey = ParamCreator.create_str(
         help_string="What is the name of your apikey (see pyapikey)?",
     )
@@ -25,6 +27,7 @@ class ConfigAlgo(Config):
     """
     Parameters to control the algorithm
     """
+
     private = ParamCreator.create_bool(
         help_string="Include private repos?",
         default=True,
@@ -50,8 +53,7 @@ class ConfigAlgo(Config):
         default=None,
     )
     affiliation = ParamCreator.create_str(
-        help_string="Comma separated list of how you are affiliated with the repos to work on"
-                    f" (any of {','.join(AFFILIATIONS)})",
+        help_string=f"Comma separated list of how you are affiliated with the repos to work on (any of {','.join(AFFILIATIONS)})",
         default="owner",
     )
     show_extra = ParamCreator.create_bool(
@@ -76,10 +78,11 @@ class ConfigRuns(Config):
     """
     Parameters to control how workflow runs are queried
     """
+
     api = ParamCreator.create_choice(
         choice_list=RUNS_APIS,
         help_string="graphql: check the default branch head commit of all repos in parallel batches (fast);"
-                    " rest: walk every workflow's last run on any branch (slow, one call per workflow)",
+        " rest: walk every workflow's last run on any branch (slow, one call per workflow)",
         default="graphql",
     )
 
@@ -88,6 +91,7 @@ class ConfigCleanup(Config):
     """
     Parameters to control the cleanup
     """
+
     delete_non_push_runs = ParamCreator.create_bool(
         help_string="Also delete workflow runs not triggered by a push (manual dispatch, schedule, ...)?",
         default=False,
@@ -98,6 +102,7 @@ class ConfigOutput(Config):
     """
     Parameters to control output
     """
+
     verbose = ParamCreator.create_bool(
         help_string="be verbose?",
         default=False,

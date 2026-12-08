@@ -34,7 +34,7 @@ def lua_to_python(value: Any) -> Any:
 
 
 def config_path(name: str) -> str:
-    """ return the path of a config file by its short name ("project") """
+    """return the path of a config file by its short name ("project")"""
     return os.path.join(CONFIG_FOLDER, f"{name}.lua")
 
 
@@ -59,10 +59,43 @@ def load_lua_file(path: str) -> dict[str, Any]:
     return values
 
 
-_LUA_BUILTINS = frozenset({
-    "_G", "_VERSION", "assert", "collectgarbage", "coroutine", "debug", "dofile",
-    "error", "getmetatable", "io", "ipairs", "load", "loadfile", "math", "next",
-    "os", "package", "pairs", "pcall", "print", "python", "rawequal", "rawget",
-    "rawlen", "rawset", "require", "select", "setmetatable", "string", "table",
-    "tonumber", "tostring", "type", "utf8", "warn", "xpcall",
-})
+_LUA_BUILTINS = frozenset(
+    {
+        "_G",
+        "_VERSION",
+        "assert",
+        "collectgarbage",
+        "coroutine",
+        "debug",
+        "dofile",
+        "error",
+        "getmetatable",
+        "io",
+        "ipairs",
+        "load",
+        "loadfile",
+        "math",
+        "next",
+        "os",
+        "package",
+        "pairs",
+        "pcall",
+        "print",
+        "python",
+        "rawequal",
+        "rawget",
+        "rawlen",
+        "rawset",
+        "require",
+        "select",
+        "setmetatable",
+        "string",
+        "table",
+        "tonumber",
+        "tostring",
+        "type",
+        "utf8",
+        "warn",
+        "xpcall",
+    }
+)

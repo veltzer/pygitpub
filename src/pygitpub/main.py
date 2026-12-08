@@ -33,7 +33,7 @@ def get_base_dir() -> str:
 
 
 class Named(Protocol):
-    """ What get_repo_folder needs of a repository. """
+    """What get_repo_folder needs of a repository."""
 
     @property
     def name(self) -> str: ...
@@ -44,7 +44,7 @@ def get_repo_folder(repo: Named) -> str:
 
 
 def get_affiliation() -> str:
-    """ validate the affiliation parameter and return it in the form github wants """
+    """validate the affiliation parameter and return it in the form github wants"""
     values: list[str] = [x.strip() for x in ConfigAlgo.affiliation.split(",")]
     values = [x for x in values if x != ""]
     if not values:
@@ -75,7 +75,7 @@ def get_parallel_github() -> github.Github:
 
 
 def for_each_repo(func: Callable[[Repository], list[str]]) -> None:
-    """ run func on every repo in parallel and print the lines it returns, in repo order """
+    """run func on every repo in parallel and print the lines it returns, in repo order"""
     with ThreadPoolExecutor(REST_WORKERS) as executor:
         for lines in executor.map(func, yield_repos(get_parallel_github())):
             for line in lines:
@@ -83,8 +83,8 @@ def for_each_repo(func: Callable[[Repository], list[str]]) -> None:
 
 
 def get_workflow_names(repo: Repository) -> dict[int, str]:
-    """ a run's own name is not always its workflow's (pages runs are
-    'pages build and deployment' of workflow 'pages-build-deployment') """
+    """a run's own name is not always its workflow's (pages runs are
+    'pages build and deployment' of workflow 'pages-build-deployment')"""
     return {workflow.id: workflow.name for workflow in repo.get_workflows()}
 
 
@@ -286,7 +286,11 @@ def cleanup_repo(repo: Repository) -> list[str]:
             delete_it = True
         # if its not a paged build and it failed then delete it
         if workflow_name != "pages-build-deployment" and run.conclusion in (
-            "failure", "cancelled", "timed_out", "startup_failure", "action_required"
+            "failure",
+            "cancelled",
+            "timed_out",
+            "startup_failure",
+            "action_required",
         ):
             delete_it = True
         # if it was not triggered by a commit (manual dispatch, schedule, ...)
@@ -366,6 +370,7 @@ def runs_show() -> None:
             return []
         workflow_names = get_workflow_names(repo)
         return [f"{repo.name}: {workflow_names.get(run.workflow_id, run.name)} {run.conclusion}" for run in runs]
+
     for_each_repo(show)
 
 
@@ -384,6 +389,7 @@ def runs_show_running() -> None:
             return []
         workflow_names = get_workflow_names(repo)
         return [f"{repo.name}: {workflow_names.get(run.workflow_id, run.name)} {run.status}" for run in runs]
+
     for_each_repo(show)
 
 
@@ -479,7 +485,7 @@ def graphql_bad_runs(
         return workflows
 
     full_names = [repo.full_name for repo in yield_repos()]
-    batches = [full_names[i:i + GRAPHQL_BATCH_SIZE] for i in range(0, len(full_names), GRAPHQL_BATCH_SIZE)]
+    batches = [full_names[i : i + GRAPHQL_BATCH_SIZE] for i in range(0, len(full_names), GRAPHQL_BATCH_SIZE)]
     with ThreadPoolExecutor(GRAPHQL_WORKERS) as executor:
         states = [state for result in executor.map(get_states, batches) for state in result]
         # repos without any checks have no state and are skipped, as the rest

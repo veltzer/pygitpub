@@ -40,7 +40,7 @@ class LuaTests(unittest.TestCase):
             os.unlink(name)
 
     def test_load_lua_file_nested_table(self) -> None:
-        source = 'DATA = {x = 1, y = 2}\n'
+        source = "DATA = {x = 1, y = 2}\n"
         with tempfile.NamedTemporaryFile("w", suffix=".lua", delete=False, encoding="utf-8") as fh:
             fh.write(source)
             name = fh.name
@@ -97,7 +97,7 @@ class AffiliationTests(unittest.TestCase):
 
 
 class GraphqlBadRunsTests(unittest.TestCase):
-    """ graphql_bad_runs against a fake github: 12 repos, so two batches """
+    """graphql_bad_runs against a fake github: 12 repos, so two batches"""
 
     STATES: ClassVar[dict[str, str | None]] = {"r3": "FAILURE", "r7": "PENDING", "r11": None}
 
@@ -107,12 +107,9 @@ class GraphqlBadRunsTests(unittest.TestCase):
             nodes = [
                 # the empty suite an installed app leaves on every commit
                 {"status": "QUEUED", "conclusion": None, "workflowRun": None},
-                {"status": "COMPLETED", "conclusion": "SUCCESS",
-                 "workflowRun": {"databaseId": 1, "workflow": {"name": "lint"}}},
-                {"status": "COMPLETED", "conclusion": "FAILURE",
-                 "workflowRun": {"databaseId": 2, "workflow": {"name": "build"}}},
-                {"status": "IN_PROGRESS", "conclusion": None,
-                 "workflowRun": {"databaseId": 3, "workflow": {"name": "pages"}}},
+                {"status": "COMPLETED", "conclusion": "SUCCESS", "workflowRun": {"databaseId": 1, "workflow": {"name": "lint"}}},
+                {"status": "COMPLETED", "conclusion": "FAILURE", "workflowRun": {"databaseId": 2, "workflow": {"name": "build"}}},
+                {"status": "IN_PROGRESS", "conclusion": None, "workflowRun": {"databaseId": 3, "workflow": {"name": "pages"}}},
             ]
             target = {"checkSuites": {"nodes": nodes}}
             return {}, {"data": {"repository": {"defaultBranchRef": {"target": target}}}}
@@ -127,16 +124,25 @@ class GraphqlBadRunsTests(unittest.TestCase):
                 data[alias] = {"defaultBranchRef": {"target": {"statusCheckRollup": rollup}}}
         return {}, {"data": data}
 
-    def run_bad_runs(self, bad_state: Callable[[str], bool], bad_conclusion: Callable[[str], bool]) -> list[tuple[str, str, str, int]]:
+    def run_bad_runs(
+        self, bad_state: Callable[[str], bool], bad_conclusion: Callable[[str], bool]
+    ) -> list[tuple[str, str, str, int]]:
         repos = [SimpleNamespace(full_name=f"me/r{i}") for i in range(12)]
         fake_github = SimpleNamespace(requester=SimpleNamespace(graphql_query=self.fake_graphql_query))
-        with mock.patch.object(main, "get_github", return_value=fake_github), \
-                mock.patch.object(main, "yield_repos", return_value=repos):
+        with (
+            mock.patch.object(main, "get_github", return_value=fake_github),
+            mock.patch.object(main, "yield_repos", return_value=repos),
+        ):
             return main.graphql_bad_runs(bad_state, bad_conclusion)
 
     def test_not_success(self) -> None:
         runs = self.run_bad_runs(lambda state: state != "SUCCESS", lambda conclusion: conclusion != "SUCCESS")
-        assert runs == [("me/r3", "build", "failure", 2), ("me/r3", "pages", "in_progress", 3), ("me/r7", "build", "failure", 2), ("me/r7", "pages", "in_progress", 3)]
+        assert runs == [
+            ("me/r3", "build", "failure", 2),
+            ("me/r3", "pages", "in_progress", 3),
+            ("me/r7", "build", "failure", 2),
+            ("me/r7", "pages", "in_progress", 3),
+        ]
 
     def test_failing(self) -> None:
         runs = self.run_bad_runs(main.is_failing_state, main.is_failing_conclusion)
@@ -144,12 +150,12 @@ class GraphqlBadRunsTests(unittest.TestCase):
 
 
 def as_repo(fake: Any) -> github.Repository.Repository:
-    """ view a test double as the Repository the code under test is typed to take """
+    """view a test double as the Repository the code under test is typed to take"""
     return cast("github.Repository.Repository", fake)
 
 
 def as_github(fake: Any) -> github.Github:
-    """ view a test double as the Github client the code under test is typed to take """
+    """view a test double as the Github client the code under test is typed to take"""
     return cast("github.Github", fake)
 
 
@@ -158,7 +164,7 @@ def not_found() -> github.GithubException:
 
 
 class FakePagesRepo:
-    """ a repo with the given files; pages is the /pages answer or None """
+    """a repo with the given files; pages is the /pages answer or None"""
 
     def __init__(self, files: set[str], pages: dict[str, Any] | None = None) -> None:
         self.name = "r"
@@ -250,10 +256,7 @@ class YieldReposTests(unittest.TestCase):
         ConfigAlgo.repos = []
 
     def fake_github(self, names: list[str]) -> SimpleNamespace:
-        repos = [
-            SimpleNamespace(name=name, fork=False, private=False, owner=SimpleNamespace(login="me"))
-            for name in names
-        ]
+        repos = [SimpleNamespace(name=name, fork=False, private=False, owner=SimpleNamespace(login="me")) for name in names]
         user = SimpleNamespace(get_repos=mock.Mock(return_value=repos))
         return SimpleNamespace(get_user=lambda: user)
 
